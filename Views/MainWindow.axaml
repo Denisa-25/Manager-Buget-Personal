@@ -1,0 +1,235 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Manager_buget_personal.ViewModels"
+        xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+        x:Class="Manager_buget_personal.Views.MainWindow"
+        Title="Manager Buget Personal" Width="860" Height="580"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1117">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid ColumnDefinitions="300, *" Margin="16">
+
+        <!-- PANOU STANGA -->
+        <Border Grid.Column="0" Background="#1C1E26" CornerRadius="12" Padding="20" Margin="0,0,10,0">
+            <StackPanel Spacing="12">
+
+                <TextBlock Text="💰 Manager Buget"
+                           FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,4"/>
+
+                <!-- DESCRIERE -->
+                <TextBlock Text="Descriere" FontSize="11" Foreground="#888" Margin="0,0,0,-6"/>
+                <TextBox Watermark="ex: Cumpărături, Factură..."
+                         Text="{Binding Descriere, Mode=TwoWay}"
+                         Background="#2A2D3A" Foreground="White"
+                         BorderBrush="#3A3D4A" BorderThickness="1"
+                         CornerRadius="8" Padding="10,8"/>
+
+                <!-- SUMA -->
+                <TextBlock Text="Sumă (RON)" FontSize="11" Foreground="#888" Margin="0,4,0,0"/>
+                <NumericUpDown Value="{Binding Suma, Mode=TwoWay}"
+                               Minimum="0"
+                               Maximum="999999"
+                               Background="#2A2D3A" Foreground="White"
+                               BorderBrush="#3A3D4A" BorderThickness="1"
+                               CornerRadius="8"/>
+
+                <!-- CATEGORIE -->
+                <TextBlock Text="Categorie" FontSize="11" Foreground="#888" Margin="0,4,0,0"/>
+                <ComboBox ItemsSource="{Binding Categorii}"
+                          SelectedItem="{Binding CategorieSelectata, Mode=TwoWay}"
+                          Background="#2A2D3A" Foreground="White"
+                          BorderBrush="#3A3D4A" BorderThickness="1"
+                          CornerRadius="8" Padding="6,4"/>
+
+                <!-- ADAUGA -->
+                <Button Content="＋ Adaugă în listă"
+                        Command="{Binding AdaugaCommand}"
+                        HorizontalAlignment="Stretch"
+                        Background="#3B82F6" Foreground="White"
+                        FontWeight="Bold" FontSize="14"
+                        CornerRadius="8" Padding="0,10"
+                        Margin="0,6,0,0"/>
+
+                <!-- EXPORT CSV -->
+                <Button Content="⬇ Exportă CSV"
+                        Command="{Binding ExportCsvCommand}"
+                        HorizontalAlignment="Stretch"
+                        Background="#22C55E"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        FontSize="14"
+                        CornerRadius="8"
+                        Padding="0,10"
+                        Margin="0,6,0,0"/>
+
+                <!-- LIMITA BUGET -->
+                <Border Background="#2A2D3A" CornerRadius="8" Padding="14" Margin="0,8,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="🎯 Limită Buget (RON)" FontSize="12"
+                                   Foreground="#888" FontWeight="Bold"/>
+                        <NumericUpDown Value="{Binding BugetMaxim, Mode=TwoWay}"
+                                       Minimum="1"
+                                       Maximum="999999"
+                                       Background="#1C1E26" Foreground="White"
+                                       BorderBrush="#3A3D4A" BorderThickness="1"
+                                       CornerRadius="6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- VENIT TOTAL -->
+                <Border Background="#2A2D3A" CornerRadius="8" Padding="14" Margin="0,8,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="💵 Venit Total (RON)" FontSize="12"
+                                   Foreground="#888" FontWeight="Bold"/>
+                        <NumericUpDown Value="{Binding VenitTotal, Mode=TwoWay}"
+                                       Minimum="0"
+                                       Maximum="999999"
+                                       Background="#1C1E26" Foreground="White"
+                                       BorderBrush="#3A3D4A" BorderThickness="1"
+                                       CornerRadius="6"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Border>
+
+        <!-- PANOU DREAPTA -->
+        <Grid Grid.Column="1" RowDefinitions="Auto, Auto, *">
+
+            <!-- CARDURI STATISTICI -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, *, *" Margin="0,0,0,10">
+
+                <!-- TOTAL CHELTUIT -->
+                <Border Grid.Column="0" Background="#1C1E26" CornerRadius="10" Padding="16" Margin="0,0,6,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="💸 Total Cheltuit" FontSize="11" Foreground="#888"/>
+                        <TextBlock Text="{Binding TotalCheltuit, StringFormat='{}{0:F2} RON'}"
+                                   FontSize="24" FontWeight="Bold" Foreground="White"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- STATUS BUGET -->
+                <Border Grid.Column="1" Background="#1C1E26" CornerRadius="10" Padding="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="🎯 Status Buget" FontSize="11" Foreground="#888"/>
+                        <TextBlock Text="{Binding StatusBugetMesaj}"
+                                   FontSize="16" FontWeight="Bold"
+                                   Foreground="{Binding StatusBugetCuloare}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- SOLD RAMAS -->
+                <Border Grid.Column="2" Background="#1C1E26" CornerRadius="10" Padding="16" Margin="6,0,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="💰 Sold Rămas" FontSize="11" Foreground="#888"/>
+                        <TextBlock Text="{Binding Sold, StringFormat='{}{0:F2} RON'}"
+                                   FontSize="24" FontWeight="Bold" Foreground="White"/>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+            <!-- ALERTA -->
+            <Border Grid.Row="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10"
+                    Background="{Binding AlertaFundal}"
+                    IsVisible="{Binding AlertaVizibila}">
+                <TextBlock Text="{Binding AlertaMesaj}"
+                           Foreground="White" FontWeight="Bold" FontSize="13"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- TABS -->
+            <TabControl Grid.Row="2" Background="Transparent">
+
+                <!-- TAB CHELTUIELI -->
+                <TabItem Header="📋 Cheltuieli" Foreground="White">
+                    <Border Background="#1C1E26" CornerRadius="12" Padding="4">
+
+                        <!-- GRID pentru scroll -->
+                        <Grid RowDefinitions="Auto, *">
+
+                            <!-- FILTRU CATEGORIE -->
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="10">
+                                <TextBlock Text="Filtru categorie:" Foreground="White" VerticalAlignment="Center"/>
+                                <ComboBox ItemsSource="{Binding CategoriiFiltru}"
+                                          SelectedItem="{Binding CategorieFiltru, Mode=TwoWay}"
+                                          Background="#2A2D3A" Foreground="White"
+                                          BorderBrush="#3A3D4A" BorderThickness="1"
+                                          CornerRadius="6" Width="150"/>
+                            </StackPanel>
+
+                            <!-- LISTA CU SCROLL -->
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ListBox ItemsSource="{Binding CheltuieliAfisate}"
+                                         Background="Transparent">
+                                    <ListBox.Styles>
+                                        <Style Selector="ListBoxItem">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                        </Style>
+                                        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                            <Setter Property="Background" Value="#2A2D3A"/>
+                                        </Style>
+                                    </ListBox.Styles>
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#2A2D3A" BorderThickness="0,0,0,1" Padding="14,12">
+                                                <Grid ColumnDefinitions="*, Auto, Auto">
+
+                                                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Descriere}"
+                                                                   FontWeight="SemiBold" FontSize="14" Foreground="White"/>
+                                                        <TextBlock Text="{Binding Data, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                                   FontSize="11" Foreground="#555"/>
+                                                        <TextBlock Text="{Binding Categorie}"
+                                                                   FontSize="11" Foreground="#888"/>
+                                                    </StackPanel>
+
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Suma, StringFormat='{}{0:F2} RON'}"
+                                                               FontWeight="Bold" FontSize="15"
+                                                               Foreground="#3B82F6"
+                                                               VerticalAlignment="Center"
+                                                               Margin="16,0"/>
+
+                                                    <Button Grid.Column="2" Content="🗑"
+                                                            Command="{Binding $parent[Window].DataContext.StergeCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Background="Transparent" Foreground="#666"
+                                                            FontSize="16" Padding="6,4"
+                                                            VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </ScrollViewer>
+
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- TAB GRAFIC -->
+                <TabItem Header="📊 Grafic" Foreground="White">
+                    <Border Background="#1C1E26" CornerRadius="12" Padding="16">
+                        <Grid RowDefinitions="Auto, *">
+                            <TextBlock Grid.Row="0" Text="Distribuție cheltuieli"
+                                       FontSize="14" FontWeight="Bold" Foreground="#888"
+                                       Margin="0,0,0,10"/>
+                            <lvc:PieChart Grid.Row="1"
+                                          Series="{Binding SeriiGrafic}"
+                                          LegendPosition="Right"
+                                          Background="Transparent"/>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
